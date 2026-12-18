@@ -1,0 +1,548 @@
+/* ============================================================
+   基础数据管理 · 三面板共享视觉（角色管理 / 用户管理 / 菜单管理）
+   深青蓝渐变 + 青色高光 · Linear 式深色后台：
+   高信息密度、清晰层级、发丝级分割线、克制的装饰
+   ============================================================ */
+
+.admin-panel {
+  position: absolute; top: 0; right: 0; bottom: 0;
+  z-index: 42;
+  display: flex; flex-direction: column;
+  font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  color: #d3e4f0;
+  background:
+    radial-gradient(1100px 620px at 28% 16%, rgba(64, 200, 255, 0.10), transparent 60%),
+    radial-gradient(900px 560px at 86% 92%, rgba(24, 130, 220, 0.14), transparent 62%),
+    linear-gradient(178deg, #021425 0%, #05293f 46%, #073a58 76%, #021a2e 100%);
+  border-left: 1px solid rgba(111, 216, 255, 0.20);
+  box-shadow: -28px 0 64px rgba(0, 0, 0, 0.55);
+}
+
+/* 顶部青色高光线 —— 面板唯一的"光"，替代满屏辉光 */
+.admin-panel::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg,
+    rgba(53, 182, 255, 0) 0%,
+    rgba(111, 216, 255, 0.45) 16%,
+    rgba(120, 226, 255, 0.7) 50%,
+    rgba(111, 216, 255, 0.45) 84%,
+    rgba(53, 182, 255, 0) 100%);
+  pointer-events: none;
+}
+
+/* === 抽屉滑入 === */
+.admin-panel.panel-slide-enter-active,
+.admin-panel.panel-slide-leave-active {
+  transition: transform 0.32s cubic-bezier(0.22, 0.8, 0.32, 1), opacity 0.28s;
+}
+.admin-panel.panel-slide-enter-from,
+.admin-panel.panel-slide-leave-to {
+  transform: translateX(100%); opacity: 0.4;
+}
+
+/* === 头部 === */
+.admin-panel .panel-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 15px 20px 13px; flex-shrink: 0;
+  border-bottom: 1px solid rgba(148, 200, 235, 0.12);
+  background: linear-gradient(180deg, rgba(8, 32, 56, 0.50), rgba(8, 32, 56, 0));
+}
+.admin-panel .panel-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.admin-panel .title-bar {
+  width: 3px; height: 15px; border-radius: 2px; flex-shrink: 0;
+  background: linear-gradient(180deg, #6fd8ff, #35b6ff);
+}
+.admin-panel .panel-title h2 {
+  margin: 0; font-size: 15px; font-weight: 600;
+  color: #ecf7ff; letter-spacing: 1.5px; white-space: nowrap;
+}
+.admin-panel .title-sub {
+  font-size: 11px; color: #7ea9c6; letter-spacing: 0.5px;
+  padding-left: 12px; margin-left: 2px;
+  border-left: 1px solid rgba(148, 200, 235, 0.18); white-space: nowrap;
+}
+.admin-panel .head-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+.admin-panel .btn-add {
+  display: flex; align-items: center; gap: 5px;
+  background: #1e7ac4; border: 1px solid #2c94dd;
+  color: #f2fbff; cursor: pointer;
+  font-size: 12px; font-family: inherit; letter-spacing: 1px;
+  padding: 6px 14px; border-radius: 4px;
+  transition: background 0.15s, border-color 0.15s;
+}
+.admin-panel .btn-add:hover { background: #2a8bd0; border-color: #46a6e6; }
+.admin-panel .btn-add svg { width: 14px; height: 14px; }
+
+.admin-panel .btn-close {
+  background: transparent; border: 1px solid rgba(148, 200, 235, 0.22);
+  color: #8fb0c8; cursor: pointer;
+  width: 27px; height: 27px; border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+.admin-panel .btn-close:hover {
+  border-color: rgba(111, 216, 255, 0.55); color: #d9f4ff;
+  background: rgba(53, 182, 255, 0.08);
+}
+.admin-panel .btn-close svg { width: 13px; height: 13px; }
+
+/* === 过滤行 === */
+.admin-panel .panel-filters { padding: 13px 20px 11px; flex-shrink: 0; }
+.admin-panel .filter-row { display: flex; align-items: center; gap: 10px; }
+.admin-panel .filter-label {
+  font-size: 12px; color: #7ea9c6; letter-spacing: 2px; flex-shrink: 0;
+}
+
+.admin-panel .filter-input {
+  flex: 1; min-width: 0;
+  background: rgba(2, 16, 32, 0.72);
+  border: 1px solid rgba(120, 170, 210, 0.22);
+  border-radius: 4px;
+  color: #daf1ff; font-size: 12px; font-family: inherit;
+  padding: 7px 11px; outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.admin-panel .filter-input:focus {
+  border-color: rgba(53, 182, 255, 0.65);
+  box-shadow: 0 0 0 3px rgba(53, 182, 255, 0.10);
+}
+.admin-panel .filter-input::placeholder { color: rgba(148, 180, 205, 0.35); }
+
+/* === 表格 === */
+.admin-panel .panel-table-wrap { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 0 20px 18px; }
+.admin-panel .panel-table {
+  width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.admin-panel .panel-table thead th {
+  position: sticky; top: 0; z-index: 5;
+  background: rgba(3, 18, 36, 0.96);
+  color: #8fb0c4; font-weight: 600; font-size: 11px; letter-spacing: 1.5px;
+  padding: 10px 8px 9px; text-align: left; white-space: nowrap;
+  border-bottom: 1px solid rgba(148, 200, 235, 0.14);
+}
+.admin-panel .panel-table tbody td {
+  padding: 9px 8px; color: rgba(214, 232, 245, 0.85);
+  border-bottom: 1px solid rgba(148, 200, 235, 0.07);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.admin-panel .panel-table tbody tr { transition: background 0.12s; }
+.admin-panel .panel-table tbody tr:hover { background: rgba(53, 182, 255, 0.055); }
+
+.admin-panel .cell-name { color: #eaf6ff; font-weight: 500; }
+.admin-panel .cell-idx { color: rgba(148, 176, 198, 0.55); text-align: center; }
+.admin-panel .cell-sort { color: rgba(148, 176, 198, 0.8); text-align: center; }
+.admin-panel .cell-sub { color: #7fc4e8; }
+.admin-panel .cell-user { color: #eaf6ff; font-weight: 500; }
+.admin-panel .cell-roles { color: rgba(214, 232, 245, 0.75); }
+.admin-panel .empty {
+  text-align: center; color: rgba(148, 176, 198, 0.42);
+  padding: 36px 0 !important; letter-spacing: 2px;
+}
+
+.admin-panel .status-tag {
+  display: inline-block; font-size: 11px; letter-spacing: 0.5px;
+  padding: 1.5px 9px; border-radius: 999px;
+}
+.admin-panel .status-tag.on {
+  color: #5ce0a8; background: rgba(46, 196, 124, 0.10);
+  border: 1px solid rgba(46, 196, 124, 0.32);
+}
+.admin-panel .status-tag.off {
+  color: #93a4b3; background: rgba(120, 135, 150, 0.10);
+  border: 1px solid rgba(120, 135, 150, 0.30);
+}
+
+/* === 行内操作 === */
+.admin-panel .op-perm, .admin-panel .op-edit, .admin-panel .op-del {
+  background: transparent; border: none; cursor: pointer;
+  width: 24px; height: 24px; border-radius: 4px;
+  display: inline-flex; align-items: center; justify-content: center;
+  vertical-align: middle; margin-right: 2px; padding: 0;
+  transition: background 0.12s, color 0.12s;
+}
+.admin-panel .op-edit { color: #5fb8e8; }
+.admin-panel .op-edit:hover { color: #a5e2ff; background: rgba(53, 182, 255, 0.12); }
+.admin-panel .op-perm { color: #4fc9b8; }
+.admin-panel .op-perm:hover { color: #9df2e5; background: rgba(53, 200, 180, 0.12); }
+.admin-panel .op-del { color: #e46a76; margin-right: 0; }
+.admin-panel .op-del:hover { color: #ff9aa5; background: rgba(230, 80, 95, 0.12); }
+.admin-panel .op-perm svg, .admin-panel .op-edit svg, .admin-panel .op-del svg { width: 14px; height: 14px; }
+
+/* === 弹窗 === */
+.admin-panel .modal-mask {
+  position: absolute; inset: 0; z-index: 60;
+  background: rgba(1, 8, 18, 0.62);
+  backdrop-filter: blur(2px);
+  display: flex; align-items: center; justify-content: center;
+}
+.admin-panel .modal-box {
+  max-width: 92%;
+  max-height: 92%; overflow-y: auto;
+  border-radius: 8px; padding: 20px 22px;
+  background: linear-gradient(180deg, rgba(8, 32, 58, 0.985) 0%, rgba(3, 17, 34, 0.99) 100%);
+  border: 1px solid rgba(111, 216, 255, 0.18);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+}
+.admin-panel .modal-box h3 {
+  margin: 0 0 16px; font-size: 15px; color: #eef9ff;
+  letter-spacing: 1px; font-weight: 600;
+  border-left: 3px solid #35b6ff; padding-left: 10px;
+}
+.admin-panel .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px 10px; }
+.admin-panel .form-grid label {
+  display: flex; flex-direction: column; gap: 5px;
+  font-size: 12px; color: #7ea9c6; letter-spacing: 1px;
+}
+.admin-panel .form-grid .span2 { grid-column: 1 / -1; }
+.admin-panel .form-grid input, .admin-panel .form-grid select {
+  background: rgba(2, 16, 32, 0.72);
+  border: 1px solid rgba(120, 170, 210, 0.22);
+  border-radius: 4px;
+  color: #daf1ff; font-size: 12px; font-family: inherit;
+  padding: 7px 9px; outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.admin-panel .form-grid input:focus, .admin-panel .form-grid select:focus {
+  border-color: rgba(53, 182, 255, 0.65);
+  box-shadow: 0 0 0 3px rgba(53, 182, 255, 0.10);
+}
+.admin-panel .form-grid select option { background: #06182e; color: #daf1ff; }
+
+.admin-panel .form-hint {
+  margin: 14px 0 0; padding-top: 10px; font-size: 11px; line-height: 1.7;
+  color: #6f93ad; letter-spacing: 0.3px;
+  border-top: 1px solid rgba(148, 200, 235, 0.08);
+}
+.admin-panel .modal-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+.admin-panel .btn-cancel {
+  background: transparent; border: 1px solid rgba(148, 200, 235, 0.24);
+  color: #bcd6e8; cursor: pointer;
+  font-size: 12px; font-family: inherit; padding: 7px 16px; border-radius: 4px;
+  transition: all 0.15s;
+}
+.admin-panel .btn-cancel:hover {
+  border-color: rgba(148, 200, 235, 0.5); color: #fff;
+  background: rgba(255, 255, 255, 0.04);
+}
+.admin-panel .btn-save {
+  background: #1e7ac4; border: 1px solid #2c94dd;
+  color: #f4fbff; cursor: pointer;
+  font-size: 12px; font-family: inherit; letter-spacing: 1px;
+  padding: 7px 18px; border-radius: 4px;
+  transition: background 0.15s, border-color 0.15s;
+}
+.admin-panel .btn-save:hover:not(:disabled) { background: #2a8bd0; border-color: #46a6e6; }
+.admin-panel .btn-save:disabled { opacity: 0.5; cursor: not-allowed; }
+.admin-panel .btn-danger {
+  background: #b8404c; border: 1px solid #d95a66;
+  color: #fff; cursor: pointer;
+  font-size: 12px; font-family: inherit; letter-spacing: 1px;
+  padding: 7px 16px; border-radius: 4px;
+  transition: background 0.15s;
+}
+.admin-panel .btn-danger:hover { background: #c94d59; }
+.admin-panel .confirm-box p {
+  margin: 4px 0 0; font-size: 13px; line-height: 1.8;
+  color: rgba(228, 240, 250, 0.9); letter-spacing: 0.5px;
+}
+
+/* === 授权勾选 / 分组列表 === */
+.admin-panel .grant-box {
+  border: 1px solid rgba(120, 170, 210, 0.16);
+  border-radius: 6px; overflow: hidden;
+  display: flex; flex-direction: column;
+  background: rgba(2, 16, 32, 0.45);
+}
+.admin-panel .grant-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 12px; font-size: 11.5px; letter-spacing: 1.5px;
+  color: #8fb0c4; background: rgba(8, 30, 52, 0.6);
+  border-bottom: 1px solid rgba(148, 200, 235, 0.10);
+}
+.admin-panel .grant-count {
+  font-family: 'Cascadia Mono', Consolas, 'Courier New', monospace; font-size: 11px;
+  color: #6fd8ff; background: rgba(53, 182, 255, 0.10);
+  padding: 1px 7px; border-radius: 3px;
+}
+.admin-panel .grant-list { overflow-y: auto; padding: 4px 0; }
+.admin-panel .grant-item {
+  display: flex; align-items: center; gap: 7px;
+  padding: 5px 12px; cursor: pointer;
+  font-size: 12px; color: rgba(214, 232, 245, 0.8);
+  transition: background 0.12s;
+}
+.admin-panel .grant-item:hover { background: rgba(53, 182, 255, 0.06); }
+.admin-panel .grant-item input { accent-color: #35b6ff; width: 13px; height: 13px; cursor: pointer; flex-shrink: 0; }
+.admin-panel .grant-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-panel .grant-code {
+  font-size: 10px; color: rgba(111, 216, 255, 0.55); flex-shrink: 0;
+  font-family: 'Cascadia Mono', Consolas, monospace;
+}
+.admin-panel .grant-off {
+  font-size: 10px; color: #93a4b3; flex-shrink: 0;
+  border: 1px solid rgba(120, 135, 150, 0.35); border-radius: 999px;
+  padding: 0 6px;
+}
+.admin-panel .grant-empty {
+  display: block; padding: 14px; font-size: 12px;
+  color: rgba(148, 176, 198, 0.4); text-align: center; letter-spacing: 1px;
+}
+
+/* === 滚动条 === */
+.admin-panel .panel-table-wrap::-webkit-scrollbar,
+.admin-panel .grant-list::-webkit-scrollbar { width: 6px; }
+.admin-panel .panel-table-wrap::-webkit-scrollbar-track,
+.admin-panel .grant-list::-webkit-scrollbar-track { background: transparent; }
+.admin-panel .panel-table-wrap::-webkit-scrollbar-thumb,
+.admin-panel .grant-list::-webkit-scrollbar-thumb {
+  background: rgba(120, 180, 220, 0.18); border-radius: 3px;
+}
+.admin-panel .panel-table-wrap::-webkit-scrollbar-thumb:hover,
+.admin-panel .grant-list::-webkit-scrollbar-thumb:hover { background: rgba(120, 180, 220, 0.30); }
+
+/* === Toast === */
+.admin-panel .panel-toast {
+  position: fixed; top: 26px; left: 50%; transform: translateX(-50%);
+  z-index: 400; display: flex; align-items: center; gap: 10px;
+  max-width: min(560px, calc(100vw - 40px));
+  padding: 11px 20px; border-radius: 6px;
+  font-size: 13px; letter-spacing: 0.5px;
+  background: rgba(6, 22, 42, 0.97);
+  border: 1px solid rgba(148, 200, 235, 0.14);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(6px);
+}
+.admin-panel .panel-toast .toast-ico { width: 17px; height: 17px; flex-shrink: 0; }
+.admin-panel .panel-toast.success {
+  color: #bdf5df; border-left: 3px solid #3fd9b8;
+}
+.admin-panel .panel-toast.success .toast-ico { color: #3fd9b8; }
+.admin-panel .panel-toast.error {
+  color: #ffd6c9; border-left: 3px solid #ff8a70;
+}
+.admin-panel .panel-toast.error .toast-ico { color: #ff8a70; }
+.admin-panel .toast-pop-enter-active, .admin-panel .toast-pop-leave-active {
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+.admin-panel .toast-pop-enter-from, .admin-panel .toast-pop-leave-to {
+  opacity: 0; transform: translateX(-50%) translateY(-12px);
+}
+
+/* === 响应式 === */
+@media (max-width: 900px) {
+  .admin-panel { width: 100% !important; max-width: 100% !important; }
+  .admin-panel .form-grid { grid-template-columns: 1fr; }
+  .admin-panel .form-grid .span2 { grid-column: span 1; }
+}
+
+/* ============================================================
+   扩展部件（路口信息 / 区域 / 通信机 / 道路 / 路段 等抽屉共用）
+   ============================================================ */
+
+/* --- 头部附加标签 --- */
+.admin-panel .demo-tag {
+  font-size: 10px; color: #d9a648;
+  border: 1px solid rgba(217, 166, 72, 0.38); border-radius: 999px;
+  padding: 1px 8px; letter-spacing: 1px;
+}
+
+/* --- 次级按钮（重置等） --- */
+.admin-panel .btn-reset {
+  display: flex; align-items: center; gap: 5px;
+  background: rgba(120, 135, 150, 0.12);
+  border: 1px solid rgba(148, 170, 190, 0.22);
+  color: rgba(200, 214, 226, 0.8); cursor: pointer;
+  font-size: 12px; font-family: inherit; letter-spacing: 1px;
+  padding: 6px 14px; border-radius: 4px;
+  transition: all 0.15s;
+}
+.admin-panel .btn-reset:hover {
+  background: rgba(120, 135, 150, 0.22);
+  border-color: rgba(148, 170, 190, 0.45); color: #fff;
+}
+.admin-panel .btn-reset svg { width: 13px; height: 13px; }
+
+/* --- 强调按钮（导出/上载下载入口等主操作之外的实心按钮） --- */
+.admin-panel .btn-export {
+  display: flex; align-items: center; gap: 5px;
+  background: #1e7ac4; border: 1px solid #2c94dd;
+  color: #f2fbff; cursor: pointer;
+  font-size: 12px; font-family: inherit; letter-spacing: 1px;
+  padding: 7px 16px; border-radius: 4px;
+  transition: background 0.15s, border-color 0.15s;
+}
+.admin-panel .btn-export:hover { background: #2a8bd0; border-color: #46a6e6; }
+.admin-panel .btn-export svg { width: 13px; height: 13px; }
+
+/* --- 自定义技术下拉 --- */
+.admin-panel .tech-select {
+  appearance: none;
+  background: rgba(2, 16, 32, 0.72) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236fd8ff' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center / 12px;
+  border: 1px solid rgba(120, 170, 210, 0.22);
+  border-radius: 4px;
+  color: #b9dcf2; font-size: 12px; font-family: inherit;
+  padding: 6px 28px 6px 10px;
+  min-width: 130px; cursor: pointer; outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.admin-panel .tech-select:focus {
+  border-color: rgba(53, 182, 255, 0.65);
+  box-shadow: 0 0 0 3px rgba(53, 182, 255, 0.10);
+}
+.admin-panel .tech-select option { background: #06182e; color: #daf1ff; }
+.admin-panel .tech-select.slim { box-sizing: border-box; min-width: 0; width: 76px; flex: 0 0 76px; }
+
+/* --- 筛选标签行 --- */
+.admin-panel .tags-row { justify-content: space-between; }
+.admin-panel .tags { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.admin-panel .filter-tag {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12px; color: rgba(200, 214, 226, 0.8);
+}
+.admin-panel .filter-tag b {
+  background: rgba(53, 182, 255, 0.10);
+  border: 1px solid rgba(111, 216, 255, 0.22);
+  color: #b9dcf2; font-weight: 500;
+  padding: 3px 9px; border-radius: 4px;
+  display: flex; align-items: center; gap: 6px;
+}
+.admin-panel .tag-x {
+  background: transparent; border: none; cursor: pointer;
+  color: rgba(111, 216, 255, 0.6); padding: 0;
+  display: flex; align-items: center;
+  transition: color 0.12s;
+}
+.admin-panel .tag-x:hover { color: #ff7a86; }
+.admin-panel .tag-x svg { width: 13px; height: 13px; }
+.admin-panel .no-filter { font-size: 12px; color: rgba(148, 176, 198, 0.42); }
+
+/* --- 表格排序 / 列筛选 --- */
+.admin-panel .panel-table th.sortable { cursor: pointer; user-select: none; }
+.admin-panel .panel-table th.sortable:hover { color: #b9dcf2; }
+.admin-panel .sort-ic {
+  width: 12px; height: 12px; vertical-align: -2px;
+  color: rgba(111, 216, 255, 0.35); margin-left: 3px;
+}
+.admin-panel .sort-ic.on { color: #6fd8ff; }
+.admin-panel .th-btn {
+  background: transparent; border: none; cursor: pointer;
+  color: rgba(111, 216, 255, 0.45); padding: 0 0 0 4px;
+  vertical-align: -2px;
+}
+.admin-panel .th-btn:hover, .admin-panel .th-btn.on { color: #6fd8ff; }
+.admin-panel .th-btn svg { width: 13px; height: 13px; }
+.admin-panel .th-text { margin-left: 4px; }
+
+.admin-panel .search-pop {
+  position: absolute; top: calc(100% + 2px); left: 0; z-index: 20;
+  display: flex; align-items: center; gap: 4px;
+  background: rgba(6, 22, 42, 0.98);
+  border: 1px solid rgba(111, 216, 255, 0.28);
+  border-radius: 4px; padding: 5px 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+.admin-panel .search-pop input {
+  width: 110px;
+  background: rgba(2, 16, 32, 0.72);
+  border: 1px solid rgba(120, 170, 210, 0.22);
+  color: #daf1ff; font-size: 12px; font-family: inherit;
+  padding: 4px 6px; outline: none; border-radius: 4px;
+}
+.admin-panel .search-pop input:focus { border-color: rgba(53, 182, 255, 0.65); }
+.admin-panel .pop-ok {
+  background: transparent; border: none; cursor: pointer;
+  color: #6fd8ff; display: flex; padding: 2px;
+}
+.admin-panel .pop-ok svg { width: 15px; height: 15px; }
+
+/* --- 表格行状态 --- */
+.admin-panel .panel-table tbody tr.clickable { cursor: pointer; }
+.admin-panel .panel-table tbody tr.selected { background: rgba(53, 182, 255, 0.10); }
+.admin-panel .st-dot {
+  display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+  vertical-align: middle;
+}
+.admin-panel .st-dot.on { background: #3ecf8e; box-shadow: 0 0 5px rgba(62, 207, 142, 0.55); }
+.admin-panel .st-dot.off { background: #6b7684; opacity: 0.8; }
+.admin-panel .geo-pin {
+  width: 16px; height: 16px; vertical-align: middle; color: #5fb8e8;
+}
+
+/* --- 行内操作扩展（渠化/设置/上下移等语义图标） --- */
+.admin-panel .op-sib, .admin-panel .op-set, .admin-panel .op-up, .admin-panel .op-down {
+  background: transparent; border: none; cursor: pointer;
+  width: 24px; height: 24px; border-radius: 4px;
+  display: inline-flex; align-items: center; justify-content: center;
+  vertical-align: middle; margin-right: 2px; padding: 0;
+  transition: background 0.12s, color 0.12s;
+}
+.admin-panel .op-sib { color: #d9a648; }
+.admin-panel .op-sib:hover { color: #f0c878; background: rgba(217, 166, 72, 0.12); }
+.admin-panel .op-set { color: #4fc9b8; }
+.admin-panel .op-set:hover { color: #8ce8da; background: rgba(53, 200, 180, 0.12); }
+.admin-panel .op-up { color: #4fbf7f; }
+.admin-panel .op-up:hover { color: #93e8b8; background: rgba(62, 200, 130, 0.12); }
+.admin-panel .op-down { color: #d9954f; }
+.admin-panel .op-down:hover { color: #f2c48a; background: rgba(217, 149, 79, 0.12); }
+.admin-panel .op-sib svg, .admin-panel .op-set svg, .admin-panel .op-up svg, .admin-panel .op-down svg { width: 14px; height: 14px; }
+.admin-panel .op-sib svg, .admin-panel .op-set svg, .admin-panel .op-up svg, .admin-panel .op-down svg,
+.admin-panel .op-perm svg, .admin-panel .op-edit svg, .admin-panel .op-del svg { width: 14px; height: 14px; }
+
+/* --- 底栏 / 分页 --- */
+.admin-panel .panel-foot {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 20px; flex-shrink: 0;
+  border-top: 1px solid rgba(148, 200, 235, 0.12);
+}
+.admin-panel .pager { margin-left: auto; display: flex; align-items: center; gap: 5px; }
+.admin-panel .pg-btn {
+  min-width: 26px; height: 26px;
+  background: rgba(2, 16, 32, 0.6);
+  border: 1px solid rgba(120, 170, 210, 0.2);
+  color: #8fb0c4; cursor: pointer; border-radius: 4px;
+  font-size: 12px; font-family: inherit;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+.admin-panel .pg-btn:hover:not(:disabled) {
+  border-color: rgba(111, 216, 255, 0.55); color: #d9f4ff;
+}
+.admin-panel .pg-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.admin-panel .pg-num.on {
+  background: #1e7ac4; border-color: #2c94dd; color: #f2fbff;
+}
+.admin-panel .pg-btn svg { width: 13px; height: 13px; }
+
+/* --- IP 输入控件 --- */
+.admin-panel .ip-input {
+  display: flex; align-items: center; gap: 2px;
+  background: rgba(2, 16, 32, 0.72);
+  border: 1px solid rgba(120, 170, 210, 0.22);
+  border-radius: 4px; padding: 5px 6px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.admin-panel .ip-input:focus-within {
+  border-color: rgba(53, 182, 255, 0.65);
+  box-shadow: 0 0 0 3px rgba(53, 182, 255, 0.10);
+}
+.admin-panel .ip-input.invalid { border-color: #e46a76; box-shadow: 0 0 0 3px rgba(230, 80, 95, 0.12); }
+.admin-panel .form-grid .ip-seg {
+  width: 26px; flex: 1 1 0; min-width: 0;
+  background: transparent; border: none; outline: none;
+  color: #daf1ff; font-size: 13px; font-family: inherit;
+  text-align: center; padding: 2px 0; border-radius: 4px;
+}
+.admin-panel .ip-seg:focus { background: rgba(53, 182, 255, 0.12); }
+.admin-panel .ip-seg::placeholder { color: rgba(148, 180, 205, 0.35); }
+.admin-panel .ip-dot {
+  color: rgba(111, 216, 255, 0.5); font-size: 14px;
+  line-height: 1; user-select: none;
+}
+.admin-panel .col-check input {
+  accent-color: #35b6ff; width: 14px; height: 14px;
+  cursor: pointer; vertical-align: -2px;
+}
+
